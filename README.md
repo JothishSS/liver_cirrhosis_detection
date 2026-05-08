@@ -1,229 +1,168 @@
-# liver_cirrhosis_detection
-Detecting Liver cirrhosis with ML
+
 # Liver Cirrhosis Stage Prediction using Machine Learning
 
 ## Project Overview
 
-This project focuses on building a machine learning system to predict the **histologic stage of liver cirrhosis (Stage 1, 2, or 3)** using patient clinical and biochemical data. The dataset originates from a long-term Mayo Clinic study on Primary Biliary Cirrhosis (PBC), making it a realistic and medically relevant use case.
+This project predicts the stage of liver cirrhosis using patient clinical and biochemical data from the Mayo Clinic Primary Biliary Cirrhosis (PBC) study.
 
-The objective is not only to achieve high predictive performance but also to ensure **model reliability, interpretability, and real-world applicability**, which are critical in healthcare analytics.
-
----
-
-## Problem Definition
-
-The task is framed as a **multi-class classification problem**, where the goal is to predict disease stage based on:
-
-* Patient demographics (Age, Sex)
-* Clinical observations (Ascites, Hepatomegaly, Edema, Spiders)
-* Laboratory measurements (Bilirubin, Albumin, Prothrombin, Platelets, etc.)
+The objective is to build a reliable and interpretable machine learning system capable of classifying liver disease stages using structured healthcare data.
 
 ---
 
-## Dataset Understanding
+## Problem Statement
 
-The dataset contains structured medical records with a mix of:
+The goal is to classify liver cirrhosis into one of the following stages:
 
-* **Numerical features**: Bilirubin, Albumin, Platelets, etc.
-* **Categorical features**: Sex, Drug, Ascites, Edema, etc.
-* **Target variable**: `Stage` (1, 2, 3)
+- Stage 1
+- Stage 2
+- Stage 3
 
-### Key Considerations:
-
-* Medical datasets often contain **strong feature interactions**
-* Some variables may introduce **data leakage**
-* Data quality issues like **duplicates** can significantly distort model performance
+This is treated as a multi-class classification problem.
 
 ---
 
-##  Data Preprocessing & Cleaning
+## Dataset Features
 
-### 1. Handling Duplicates
+The dataset includes:
 
-Initial exploration revealed a significant number of duplicate records, which led to artificially inflated model performance.
+- Demographic information
+- Clinical observations
+- Laboratory test values
 
-* Duplicates were removed to ensure **true generalization**
-* This step reduced dataset bias and improved reliability
+Important features include:
 
----
-
-### 2. Handling Data Leakage
-
-Two features were identified as problematic:
-
-* `N_Days`: Represents survival duration (future information)
-* `Status`: Encodes patient outcome (death/transplant)
-
-These variables were removed because they:
-
-* Contain **post-outcome information**
-* Are not available at prediction time
-* Can lead to **misleadingly high accuracy**
+- Bilirubin
+- Albumin
+- Platelets
+- Prothrombin
+- Copper
+- Hepatomegaly
 
 ---
 
-### 3. Encoding Categorical Variables
+## Data Preprocessing
 
-Categorical features were transformed into numerical format using encoding techniques to make them compatible with machine learning models.
+The following preprocessing steps were applied:
 
----
-
-### 4. Feature Scaling
-
-* Applied for models like Logistic Regression
-* Not required for tree-based models (Random Forest, XGBoost)
-
----
-
-## ⚙️ Model Development
-
-Three models were trained to compare performance:
-
-### 1. Logistic Regression
-
-* Baseline model
-* Assumes linear relationships
-* Useful for benchmarking
-
-### 2. Random Forest
-
-* Ensemble tree-based model
-* Captures non-linear patterns
-* Robust to noise and feature interactions
-
-### 3. XGBoost
-
-* Gradient boosting algorithm
-* High performance on structured data
-* Incorporates regularization to prevent overfitting
+1. Removed duplicate records
+2. Removed leakage columns:
+   - N_Days
+   - Status
+3. Encoded categorical variables
+4. Scaled features for Logistic Regression
 
 ---
 
-## Model Evaluation
+## Models Used
 
-### Final Performance (After Cleaning)
+### Logistic Regression
+Used as a baseline linear model.
 
-| Model               | Accuracy |
-| ------------------- | -------- |
-| Logistic Regression | ~53%     |
-| Random Forest       | ~86%     |
-| XGBoost             | ~89%     |
+### Random Forest
+Used to capture non-linear feature relationships.
 
-### Key Insights:
-
-* Logistic Regression underperforms due to **non-linear relationships**
-* Tree-based models significantly outperform due to their ability to capture **complex interactions**
-* XGBoost provides the best balance of performance and generalization
+### XGBoost
+Used as the primary high-performance boosting model.
 
 ---
 
-##  Cross-Validation
+## Final Results
 
-To ensure robustness, **Stratified K-Fold Cross Validation (k=5)** was applied:
+| Model | Accuracy |
+|------|----------|
+| Logistic Regression | ~53% |
+| Random Forest | ~86% |
+| XGBoost | ~89% |
 
-* Mean Accuracy: **~89.5%**
-* Low variance across folds indicates **stable performance**
+Cross-validation mean accuracy:
 
----
-
-##  Model Interpretability using SHAP
-
-To understand model behavior, SHAP (SHapley Additive Explanations) was used.
-
-###  Global Feature Importance
-
-<img width="926" height="731" alt="image" src="https://github.com/user-attachments/assets/b341ad59-41ce-42e1-8c6f-a45c2fc78ae8" />
+89.5%
 
 ---
 
-###  Feature Impact Distribution
+## Explainability
 
-<img width="637" height="647" alt="image" src="https://github.com/user-attachments/assets/51d2e8a3-3de3-4b7b-975d-b4063e921a96" />
+SHAP (SHapley Additive Explanations) was used to interpret the XGBoost model.
 
----
+Top influencing features:
 
-### Key Findings:
-
-The model identified the following features as most influential:
-
-* **Prothrombin** → Blood clotting ability (critical liver function indicator)
-* **Albumin** → Protein synthesis capacity of liver
-* **Platelets** → Decrease with cirrhosis progression
-* **Bilirubin** → Indicator of liver damage
-* **Hepatomegaly** → Physical enlargement of liver
+- Prothrombin
+- Albumin
+- Platelets
+- Bilirubin
+- Hepatomegaly
 
 ---
 
-### Clinical Interpretation:
+## Generated Outputs
 
-* Higher **Prothrombin time** indicates impaired liver function
-* Lower **Albumin levels** correspond to advanced disease stages
-* Elevated **Bilirubin** reflects liver dysfunction
-* Reduced **Platelets** suggest portal hypertension
+The project generates:
 
-These findings align closely with **real-world medical knowledge**, validating the model's credibility.
-
----
-
-## Key Learnings
-
-### 1. Importance of Data Quality
-
-* Duplicate records can lead to severe overfitting
-* Cleaning data is as important as model selection
+- Confusion Matrix
+- Feature Importance Plot
+- SHAP Bar Plot
+- SHAP Beeswarm Plot
+- Saved Trained Model (.pkl)
 
 ---
 
-### 2. Data Leakage Awareness
+## Project Structure
 
-* Features containing future information must be removed
-* Leakage can produce deceptively high performance
+liver_cirrhosis_project/
+
+│── liver_cirrhosis_model.py
+
+│── README.md
+
+│── requirements.txt
+
+│── confusion_matrix.png
+
+│── feature_importance.png
+
+│── shap_bar_plot.png
+
+│── shap_beeswarm_plot.png
+
+│── liver_cirrhosis_xgboost.pkl
 
 ---
 
-### 3. Model Selection Matters
+## Installation
 
-* Linear models may fail in complex medical datasets
-* Tree-based models excel in capturing interactions
+Install dependencies:
+
+pip install -r requirements.txt
 
 ---
 
-### 4. Interpretability is Critical
+## Run the Project
 
-* SHAP enables understanding of model decisions
-* Essential for trust in healthcare applications
+python liver_cirrhosis_model.py
+
+---
+
+## Technologies Used
+
+- Python
+- Pandas
+- NumPy
+- Scikit-learn
+- XGBoost
+- SHAP
+- Matplotlib
+- Seaborn
 
 ---
 
 ## Conclusion
 
-This project successfully demonstrates an end-to-end machine learning pipeline for predicting liver cirrhosis stages with:
+This project demonstrates a complete machine learning workflow including:
 
-* **Robust performance (~89% accuracy)**
-* **Strong generalization (validated via cross-validation)**
-* **High interpretability (via SHAP analysis)**
+- Data cleaning
+- Leakage handling
+- Model training
+- Cross-validation
+- Explainability using SHAP
 
-The model not only performs well but also aligns with **clinical reasoning**, making it suitable for real-world applications.
-
----
-
-## Future Improvements
-
-* Hyperparameter tuning (GridSearch / Bayesian Optimization)
-* Handling class imbalance (if applicable)
-* Deployment via API (Flask / FastAPI)
-* Integration with clinical decision support systems
-
----
-
-#Tech Stack
-
-* Python (Pandas, NumPy)
-* Scikit-learn
-* XGBoost
-* SHAP
-* Matplotlib / Seaborn
-
-
-
----
+The final XGBoost model achieved strong performance while remaining interpretable and clinically meaningful.
